@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>DailyBloom meydan okuması</title>
+<style>
+  :root { color-scheme: light dark; --bg:#DED5C7; --card:#F4EFE6; --ink:#2A2924; --soft:#5C574B; --olive:#55623F; --on:#F4EFE6; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1C2017; --card:#262B20; --ink:#EEE9DE; --soft:#B3AD9F; --olive:#9AA97C; --on:#151612; } }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:var(--bg); color:var(--ink);
+         font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+  main { background:var(--card); border-radius:28px; padding:32px 24px; margin:20px; max-width:380px; text-align:center; }
+  .eyebrow { font-size:14px; color:var(--soft); margin:0 0 8px; }
+  h1 { font-family:Georgia,"Times New Roman",serif; font-weight:400; font-size:28px; line-height:1.25; margin:0 0 12px; overflow-wrap:anywhere; }
+  p { font-size:16px; line-height:1.5; color:var(--soft); margin:0 0 24px; }
+  a.button { display:block; background:var(--olive); color:var(--on); text-decoration:none; font-weight:600; font-size:17px; padding:16px; border-radius:999px; }
+  .small { font-size:13px; margin:18px 0 0; }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow" id="eyebrow">Bir arkadaşın seni davet etti</p>
+  <h1 id="title">DailyBloom meydan okuması</h1>
+  <p id="body">Bu bağlantıyı iPhone'unda aç.</p>
+  <a class="button" id="open" href="#" hidden>DailyBloom'da aç</a>
+  <p class="small" id="hint">DailyBloom yüklü değilse önce uygulamayı yükle, sonra bu bağlantıya yeniden dokun.</p>
+</main>
+<script>
+(function () {
+  var english = !/^tr/i.test(navigator.language || "tr");
+  var text = english ? {
+    eyebrow: "A friend invited you", fallback: "DailyBloom challenge", open: "Open in DailyBloom",
+    body: function (d) { return "Do it for " + d + " days, together."; },
+    missing: "This invitation link is incomplete. Ask your friend to send it again.",
+    hint: "If DailyBloom is not installed, install the app first, then tap this link again."
+  } : {
+    eyebrow: "Bir arkadaşın seni davet etti", fallback: "DailyBloom meydan okuması", open: "DailyBloom'da aç",
+    body: function (d) { return d + " gün boyunca, birlikte."; },
+    missing: "Bu davet bağlantısı eksik. Arkadaşından yeniden göndermesini iste.",
+    hint: "DailyBloom yüklü değilse önce uygulamayı yükle, sonra bu bağlantıya yeniden dokun."
+  };
+  if (english) { document.documentElement.lang = "en"; document.title = text.fallback; }
+  function set(id, value) { document.getElementById(id).textContent = value; }
+  set("eyebrow", text.eyebrow); set("hint", text.hint);
+
+  var given = new URLSearchParams(location.hash.replace(/^#/, ""));
+  var title = (given.get("t") || "").trim().slice(0, 60);
+  var days = parseInt(given.get("d"), 10);
+  if (!title || [7, 14, 30].indexOf(days) < 0) {
+    set("title", text.fallback); set("body", text.missing);
+    return;
+  }
+  var symbol = given.get("s") || "";
+  var color = given.get("c") || "";
+  var out = new URLSearchParams();
+  out.set("t", title);
+  out.set("d", String(days));
+  if (/^[a-z0-9.]{1,60}$/.test(symbol)) out.set("s", symbol);
+  if (/^[0-9a-fA-F]{6}$/.test(color)) out.set("c", color);
+  var group = given.get("g") || "";
+  if (/^[A-Za-z0-9]{20}$/.test(group)) out.set("g", group);
+
+  set("title", title + " · " + days + (english ? " days" : " gün"));
+  set("body", text.body(days));
+  var open = document.getElementById("open");
+  open.textContent = text.open;
+  open.href = "dailybloom://challenge?" + out.toString().replace(/\+/g, "%20");
+  open.hidden = false;
+})();
+</script>
+</body>
+</html>
